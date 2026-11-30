@@ -65,6 +65,25 @@ h1 {
   line-height: 1.5;
 }
 
+.notification {
+  padding: 12px 0;
+  border-top: 1px solid #eeeeee;
+}
+
+.notification strong {
+  display: block;
+  font-size: 15px;
+  color: #222;
+  margin-bottom: 6px;
+}
+
+.notification time {
+  display: block;
+  font-size: 12px;
+  color: #666;
+  margin-top: 6px;
+}
+
 .back-button {
   display: block;
   background: #c00000;
@@ -78,6 +97,12 @@ h1 {
   margin-top: 30px;
 }
 
+#connectionStatus {
+  text-align: center;
+  font-size: 13px;
+  color: #666;
+  margin-top: 16px;
+}
 </style>
 </head>
 
@@ -95,31 +120,25 @@ h1 {
     Stay informed about your appointments
   </p>
 
-  <section class="update-card"
-           id="acceptedUpdates">
-
+  <section class="update-card">
     <h2>Observer Accepted</h2>
-
-    <p>Live updates not connected yet.</p>
-
+    <div id="acceptedUpdates">
+      <p>Loading updates...</p>
+    </div>
   </section>
 
-  <section class="update-card"
-           id="unassignedUpdates">
-
+  <section class="update-card">
     <h2>Observer Unassigned</h2>
-
-    <p>Live updates not connected yet.</p>
-
+    <div id="unassignedUpdates">
+      <p>Loading updates...</p>
+    </div>
   </section>
 
-  <section class="update-card"
-           id="completedUpdates">
-
+  <section class="update-card">
     <h2>Assignment Complete</h2>
-
-    <p>Live updates not connected yet.</p>
-
+    <div id="completedUpdates">
+      <p>Loading updates...</p>
+    </div>
   </section>
 
   <a href="agent-home.html"
@@ -127,7 +146,211 @@ h1 {
     Back to Dashboard
   </a>
 
+  <p id="connectionStatus" role="status">
+    Connecting to Realtor Guard...
+  </p>
+
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const SUPABASE_URL =
+  "https://ujnvhlleqfqjgnkcjlrc.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_9q5KNgJ4lLvWqqn0IdIlBw_KIAWNxgR";
+
+const supabaseClient = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+let loading = false;
+
+const sections = {
+  accepted: "acceptedUpdates",
+  unassigned: "unassignedUpdates",
+  completed: "completedUpdates"
+};
+
+const messages = {
+  accepted: "An observer has accepted your appointment.",
+  unassigned: "Your observer has unassigned from this appointment.",
+  completed: "Your assignment has been completed."
+};
+
+function renderUpdates(type, updates) {
+
+  const container = document.getElementById(
+    sections[type]
+  );
+
+  container.replaceChildren();
+
+  if (updates.length === 0) {
+
+    const empty = document.createElement("p");
+
+    empty.textContent = "No updates yet.";
+
+    container.appendChild(empty);
+
+    return;
+  }
+
+  updates.forEach(update => {
+
+    const item = document.createElement("div");
+    item.className = "notification";
+
+    const title = document.createElement("strong");
+
+    title.textContent =
+      "Assignment #" + update.assignment_id;
+
+    const message = document.createElement("p");
+
+    message.textContent = messages[type];
+
+    const date = document.createElement("time");
+
+    date.dateTime = update.created_at;
+
+    date.textContent = new Date(
+      update.created_at
+    ).toLocaleString();
+
+    item.appendChild(title);
+    item.appendChild(message);
+    item.appendChild(date);
+
+    container.appendChild(item);
+
+  });
+
+}
+
+async function loadUpdates() {
+
+  if (loading) return;
+
+  loading = true;
+
+  const status = document.getElementById(
+    "connectionStatus"
+  );
+
+  try {
+
+    const {
+      data: { user },
+      error: authError
+    } = await supabaseClient.auth.getUser();
+
+    if (authError || !user) {
+
+      const { data: { session } } =
+        await supabaseClient.auth.getSession();
+
+      if (!session) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      throw new Error("Unable to verify login.");
+    }
+
+    const results = await Promise.all(
+      Object.keys(sections).map(async type => {
+
+        const { data, error } =
+          await supabaseClient
+            .from("agent_updates")
+            .select(
+              "id, assignment_id, update_type, created_at"
+            )
+            .eq("agent_id", user.id)
+            .eq("update_type", type)
+            .order("created_at", {
+              ascending: false
+            })
+            .order("id", {
+              ascending: false
+            })
+            .limit(100);
+
+        if (error) throw error;
+
+        return { type, updates: data || [] };
+
+      })
+    );
+
+    results.forEach(result => {
+
+      renderUpdates(
+        result.type,
+        result.updates
+      );
+
+    });
+
+    status.textContent =
+      "Updates automatically refresh.";
+
+  } catch (error) {
+
+    console.error("Agent Updates:", error);
+
+    status.textContent =
+      "Unable to load updates. Retrying automatically.";
+
+  } finally {
+
+    loading = false;
+
+  }
+
+}
+
+supabaseClient.auth.onAuthStateChange((event) => {
+
+  if (event === "SIGNED_OUT") {
+
+    Object.values(sections).forEach(id => {
+      document.getElementById(id).replaceChildren();
+    });
+
+    window.location.replace("login.html");
+
+  }
+
+});
+
+loadUpdates();
+
+setInterval(() => {
+
+  if (!document.hidden) {
+    loadUpdates();
+  }
+
+}, 10000);
+
+document.addEventListener(
+  "visibilitychange",
+  () => {
+
+    if (!document.hidden) {
+      loadUpdates();
+    }
+
+  }
+);
+
+</script>
 
 </body>
 </html>
