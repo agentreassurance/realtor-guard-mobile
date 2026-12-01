@@ -351,8 +351,22 @@ Object.entries(appointmentGroups).forEach(([group, records]) => {
 
 }
 
-loadAgentAppointments();
 
+const requestedTab = new URLSearchParams(
+  window.location.search
+).get("tab");
+
+if (["upcoming", "accepted", "unassigned", "completed"].includes(requestedTab)) {
+  const targetTab = document.querySelector(
+    `.tab[data-tab="${requestedTab}"]`
+  );
+
+  if (targetTab) {
+    targetTab.click();
+  }
+}
+
+loadAgentAppointments();
 </script>
 
 </body>
