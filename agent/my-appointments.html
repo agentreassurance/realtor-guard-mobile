@@ -289,7 +289,7 @@ const createAppointmentCard = (appointment) => {
   const colors = {
     pending: "#dc2626",
     unassigned: "#dc2626",
-    accepted: "#eab308",
+   accepted: "#006400",
     completed: "#16a34a"
   };
 
@@ -305,7 +305,31 @@ const createAppointmentCard = (appointment) => {
   statusText.style.fontWeight = "bold";
 
   line.appendChild(indicator);
-  line.appendChild(statusText);
+ line.appendChild(statusText);
+
+if (status === "pending" || status === "accepted") {
+  const viewObserver = document.createElement("button");
+
+  viewObserver.type = "button";
+  viewObserver.textContent = "View Observer";
+  viewObserver.style.cssText = `
+    margin-left: 12px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    color: white;
+    background: #a50000;
+    cursor: pointer;
+  `;
+
+  viewObserver.disabled = true;
+  viewObserver.style.background = "#cccccc";
+  viewObserver.style.cursor = "default";
+
+  line.appendChild(viewObserver);
+}
 } else {
   line.appendChild(
     document.createTextNode(value || "Not specified")
