@@ -130,7 +130,7 @@
 <main>
   <div class="tabs" role="tablist" aria-label="Appointment categories">
     <button class="tab active" data-tab="upcoming">Upcoming</button>
-    <button class="tab" data-tab="accepted">Accepted</button>
+   
     <button class="tab" data-tab="unassigned">Unassigned</button>
     <button class="tab" data-tab="completed">Completed</button>
   </div>
@@ -242,8 +242,8 @@ const appointmentGroups = {
   if (status === "completed") {
     appointmentGroups.completed.push(appointment);
   } else if (status === "accepted") {
-    appointmentGroups.accepted.push(appointment);
-    appointmentGroups.upcoming.push(appointment);
+   appointmentGroups.upcoming.push(appointment);
+   
   } else if (status === "pending" || status === "unassigned") {
     appointmentGroups.unassigned.push(appointment);
     appointmentGroups.upcoming.push(appointment);
@@ -356,7 +356,7 @@ const requestedTab = new URLSearchParams(
   window.location.search
 ).get("tab");
 
-if (["upcoming", "accepted", "unassigned", "completed"].includes(requestedTab)) {
+if (["upcoming", "unassigned", "completed"].includes(requestedTab)) {
   const targetTab = document.querySelector(
     `.tab[data-tab="${requestedTab}"]`
   );
