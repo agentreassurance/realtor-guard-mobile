@@ -324,10 +324,9 @@ if (status === "pending" || status === "accepted") {
     cursor: pointer;
   `;
 
-  viewObserver.disabled = true;
-  viewObserver.style.background = "#cccccc";
-  viewObserver.style.cursor = "default";
-
+viewObserver.disabled = status !== "accepted";
+viewObserver.style.background = status === "accepted" ? "#a50000" : "#cccccc";
+viewObserver.style.cursor = status === "accepted" ? "pointer" : "default";
   line.appendChild(viewObserver);
 }
 } else {
