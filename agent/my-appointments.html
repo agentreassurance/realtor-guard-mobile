@@ -327,7 +327,15 @@ if (status === "pending" || status === "accepted") {
 viewObserver.disabled = status !== "accepted";
 viewObserver.style.background = status === "accepted" ? "#a50000" : "#cccccc";
 viewObserver.style.cursor = status === "accepted" ? "pointer" : "default";
-  line.appendChild(viewObserver);
+viewObserver.addEventListener("click", () => {
+  if (status !== "accepted" || !appointment.id) return;
+
+  window.location.href =
+    "observer-profile.html?assignment_id=" +
+    encodeURIComponent(appointment.id);
+});
+
+line.appendChild(viewObserver);
 }
 } else {
   line.appendChild(
