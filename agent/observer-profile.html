@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Observer Profile | Realtor Guard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      color: #222222;
+    }
+
+    .container {
+      width: 92%;
+      max-width: 480px;
+      margin: 30px auto;
+      text-align: center;
+    }
+
+    .brand {
+      color: #a50000;
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      color: #a50000;
+      font-size: 26px;
+      margin-bottom: 25px;
+    }
+
+    .photo {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 18px;
+      border: 2px solid #a50000;
+      border-radius: 50%;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo svg {
+      width: 70px;
+      height: 70px;
+      fill: #999999;
+    }
+
+    .observer-name {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 12px 0;
+    }
+
+    .stars {
+      color: #d4a017;
+      font-size: 28px;
+      letter-spacing: 3px;
+    }
+
+    .rating {
+      color: #666666;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .verification {
+      border: 1px solid #dddddd;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 25px 0;
+      text-align: left;
+    }
+
+    .verification-row {
+      padding: 15px 0;
+      border-bottom: 1px solid #eeeeee;
+    }
+
+    .verification-row:last-child {
+      border-bottom: none;
+    }
+
+    .verification-title {
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .status {
+      color: #666666;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .notice {
+      color: #666666;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 20px 0;
+    }
+
+    .button {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 30px;
+      background: #a50000;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: bold;
+      text-decoration: none;
+      margin: 15px 0;
+      cursor: pointer;
+    }
+
+    .button:disabled {
+      background: #cccccc;
+      cursor: default;
+    }
+
+    .back {
+      background: #ffffff;
+      color: #a50000;
+      border: 2px solid #a50000;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <div class="brand">
+      REALTOR GUARD
+    </div>
+
+    <h1>Observer Profile</h1>
+
+    <div class="photo" id="observerPhoto">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="7" r="4"/>
+        <path d="M4 22v-3a8 8 0 0 1 16 0v3z"/>
+      </svg>
+    </div>
+
+    <div class="observer-name" id="observerName">
+      Observer Name
+    </div>
+
+    <div class="stars">☆☆☆☆☆</div>
+
+    <div class="rating" id="observerRating">
+      Rating unavailable
+    </div>
+
+    <div class="verification">
+
+      <div class="verification-row">
+        <div class="verification-title">
+          RG Approved Observer
+        </div>
+        <div class="status" id="approvalStatus">
+          Verification unavailable
+        </div>
+      </div>
+
+      <div class="verification-row">
+        <div class="verification-title">
+          Identity Verification
+        </div>
+        <div class="status" id="identityStatus">
+          Verification unavailable
+        </div>
+      </div>
+
+      <div class="verification-row">
+        <div class="verification-title">
+          Background Check
+        </div>
+        <div class="status" id="backgroundStatus">
+          Verification unavailable
+        </div>
+      </div>
+
+      <div class="verification-row">
+        <div class="verification-title">
+          Active Security License
+        </div>
+        <div class="status" id="licenseStatus">
+          Verification unavailable
+        </div>
+      </div>
+
+    </div>
+
+    <p class="notice">
+      Observer credentials are reviewed and
+      verified by Realtor Guard.
+      Profile information is currently unavailable.
+    </p>
+
+    <button class="button" disabled>
+      Contact Observer
+    </button>
+
+    <a class="button back" href="my-appointments.html">
+      Back to My Appointments
+    </a>
+
+  </main>
+
+</body>
+</html>
