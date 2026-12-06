@@ -253,7 +253,13 @@ async function loadObserverProfile() {
       profile.display_name || "Observer Name";
 
     if (profile.photo_url) {
-      const url = new URL(profile.photo_url);
+     let url;
+
+try {
+  url = new URL(profile.photo_url);
+} catch {
+  url = new URL("https://invalid.invalid");
+}
       if (url.protocol === "https:" &&
           url.hostname === "ujnvhlleqfqjgnkcjlrc.supabase.co") {
         const img = document.createElement("img");
