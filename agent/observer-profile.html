@@ -252,27 +252,28 @@ async function loadObserverProfile() {
     document.getElementById("observerName").textContent =
       profile.display_name || "Observer Name";
 
-    if (profile.photo_url) {
-     let url;
+   if (profile.photo_url) {
+  const { data: photoData, error: photoError } =
+    await supabaseClient.storage
+      .from("observer-photos")
+      .createSignedUrl(profile.photo_url, 300);
 
-try {
-  url = new URL(profile.photo_url);
-} catch {
-  url = new URL("https://invalid.invalid");
+  if (photoError) {
+    console.error("Observer photo error:", photoError);
+  } else if (photoData?.signedUrl) {
+    const img = document.createElement("img");
+    img.alt = "Observer profile photo";
+    img.style.cssText =
+      "width:100%;height:100%;object-fit:cover;border-radius:50%;";
+
+    img.onload = () => {
+      document.getElementById("observerPhoto")
+        .replaceChildren(img);
+    };
+
+    img.src = photoData.signedUrl;
+  }
 }
-      if (url.protocol === "https:" &&
-          url.hostname === "ujnvhlleqfqjgnkcjlrc.supabase.co") {
-        const img = document.createElement("img");
-        img.alt = "Observer profile photo";
-        img.style.cssText =
-          "width:100%;height:100%;object-fit:cover;border-radius:50%;";
-        img.onload = () => {
-          document.getElementById("observerPhoto")
-            .replaceChildren(img);
-        };
-        img.src = url.href;
-      }
-    }
 
     document.getElementById("approvalStatus").textContent =
       "Approved";
