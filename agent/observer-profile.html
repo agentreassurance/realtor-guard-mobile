@@ -274,7 +274,20 @@ async function loadObserverProfile() {
     img.src = photoData.signedUrl;
   }
 }
+document.getElementById("identityStatus").textContent =
+  profile.identity_verified === true ? "Verified" :
+  profile.identity_verified === false ? "Not Verified" :
+  "Verification unavailable";
 
+document.getElementById("backgroundStatus").textContent =
+  profile.background_verified === true ? "Verified" :
+  profile.background_verified === false ? "Not Verified" :
+  "Verification unavailable";
+
+document.getElementById("licenseStatus").textContent =
+  profile.license_verified === true ? "Verified" :
+  profile.license_verified === false ? "Not Verified" :
+  "Verification unavailable";
     document.getElementById("approvalStatus").textContent =
       "Approved";
 
