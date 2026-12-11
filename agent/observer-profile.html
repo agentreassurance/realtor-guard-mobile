@@ -156,7 +156,7 @@
       Observer Name
     </div>
 
-    <div class="stars">☆☆☆☆☆</div>
+   <div class="stars" id="observerStars">☆☆☆☆☆</div>
 
     <div class="rating" id="observerRating">
       Rating unavailable
@@ -290,7 +290,42 @@ document.getElementById("licenseStatus").textContent =
   "Verification unavailable";
     document.getElementById("approvalStatus").textContent =
       "Approved";
+try {
+  const { data: ratingData, error: ratingError } =
+    await supabaseClient.rpc("rg_get_observer_rating", {
+      p_assignment_id: assignmentId
+    });
 
+  if (ratingError) throw ratingError;
+
+  const rating = ratingData?.[0];
+
+  if (!rating) throw new Error("Rating unavailable");
+
+  const count = Number(rating.rating_count);
+  const average = Number(rating.average_rating);
+
+  if (count === 0) {
+    document.getElementById("observerStars").textContent =
+      "☆☆☆☆☆";
+
+    document.getElementById("observerRating").textContent =
+      "New Observer — 0 ratings";
+  } else {
+    const stars = Math.max(0, Math.min(5, Math.round(average)));
+
+    document.getElementById("observerStars").textContent =
+      "★".repeat(stars) + "☆".repeat(5 - stars);
+
+    document.getElementById("observerRating").textContent =
+      average.toFixed(1) + " out of 5 (" + count + " ratings)";
+  }
+} catch (ratingError) {
+  console.error("Observer rating error:", ratingError);
+
+  document.getElementById("observerRating").textContent =
+    "Rating unavailable";
+}
     notice.textContent =
       "Professional profile loaded.";
 
