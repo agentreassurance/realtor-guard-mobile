@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rate Observer | Realtor Guard</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  font-family: Arial, sans-serif;
+  color: #222222;
+}
+
+.container {
+  width: 92%;
+  max-width: 450px;
+  margin: 30px auto;
+  text-align: center;
+}
+
+.logo {
+  width: 120px;
+  margin-bottom: 15px;
+}
+
+h1 {
+  color: #a50000;
+  font-size: 26px;
+}
+
+.stars {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 25px 0;
+}
+
+.star {
+  background: none;
+  border: none;
+  color: #d4af37;
+  font-size: 42px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 15px;
+  border: 1px solid #cccccc;
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+
+.submit {
+  width: 100%;
+  padding: 16px;
+  margin-top: 20px;
+  background: #a50000;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.submit:disabled {
+  background: #cccccc;
+  cursor: default;
+}
+
+.back {
+  display: block;
+  padding: 16px;
+  margin-top: 15px;
+  border: 2px solid #a50000;
+  border-radius: 30px;
+  color: #a50000;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+#message {
+  margin: 20px 0;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+<img src="rglogo.png"
+     class="logo"
+     alt="Realtor Guard">
+
+<h1>Rate Observer</h1>
+
+<p>How was your experience with your observer?</p>
+
+<div class="stars" id="stars">
+  <button class="star" data-rating="1" aria-label="1 star" aria-pressed="false">☆</button>
+  <button class="star" data-rating="2" aria-label="2 stars" aria-pressed="false">☆</button>
+  <button class="star" data-rating="3" aria-label="3 stars" aria-pressed="false">☆</button>
+  <button class="star" data-rating="4" aria-label="4 stars" aria-pressed="false">☆</button>
+  <button class="star" data-rating="5" aria-label="5 stars" aria-pressed="false">☆</button>
+</div>
+
+<p id="ratingLabel">Select your star rating</p>
+
+<textarea id="review"
+          aria-label="Optional review"
+          maxlength="500"
+          placeholder="Leave an optional review"></textarea>
+
+<button class="submit"
+        id="submitRating"
+        disabled>
+  Submit Rating
+</button>
+
+<p id="message" role="status"></p>
+
+<a class="back" href="my-appointments.html">
+  Back to My Appointments
+</a>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const SUPABASE_URL = "https://ujnvhlleqfqjgnkcjlrc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_9q5KNgJ4lLvWqqn0IdIlBw_KIAWNxgR";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const assignmentId =
+  new URLSearchParams(window.location.search)
+    .get("assignment_id");
+
+let selectedRating = 0;
+let submitting = false;
+let submitted = false;
+
+const validAssignment =
+  /^[1-9]\d*$/.test(assignmentId || "");
+
+const submitButton =
+  document.getElementById("submitRating");
+
+const message =
+  document.getElementById("message");
+
+const stars =
+  document.querySelectorAll(".star");
+
+if (!validAssignment) {
+  message.textContent = "Invalid assignment.";
+}
+
+stars.forEach(star => {
+
+  star.addEventListener("click", () => {
+
+    if (submitting || submitted) return;
+
+    selectedRating = Number(star.dataset.rating);
+
+    stars.forEach(item => {
+      item.textContent =
+        Number(item.dataset.rating) <= selectedRating
+          ? "★"
+          : "☆";
+
+      item.setAttribute(
+        "aria-pressed",
+        String(Number(item.dataset.rating) === selectedRating)
+      );
+    });
+
+    document.getElementById("ratingLabel").textContent =
+      selectedRating + " out of 5 stars";
+
+    submitButton.disabled = !validAssignment;
+
+  });
+
+});
+
+submitButton.addEventListener("click", async () => {
+
+  if (submitting || submitted || !validAssignment ||
+      selectedRating < 1 || selectedRating > 5) return;
+
+  submitting = true;
+  submitButton.disabled = true;
+  message.textContent = "Submitting rating...";
+
+  try {
+
+    const { data: { user }, error: authError } =
+      await supabaseClient.auth.getUser();
+
+    if (authError || !user) {
+      message.textContent = "Please log in before submitting.";
+      return;
+    }
+
+    const { error } =
+      await supabaseClient.rpc(
+        "rg_submit_observer_rating",
+        {
+          p_assignment_id: assignmentId,
+          p_rating: selectedRating,
+          p_review:
+            document.getElementById("review").value.trim()
+            || null
+        }
+      );
+
+    if (error) throw error;
+
+    submitted = true;
+
+    message.style.color = "#006400";
+    message.textContent =
+      "Thank you! Your rating has been submitted.";
+
+    submitButton.textContent = "Rating Submitted";
+
+    document.getElementById("review").disabled = true;
+
+    stars.forEach(star => {
+      star.disabled = true;
+    });
+
+  } catch (error) {
+
+    console.error("Rating error:", error);
+
+    message.style.color = "#a50000";
+    message.textContent =
+      "Unable to submit rating. Please check your eligibility or try again.";
+
+  } finally {
+
+    submitting = false;
+    submitButton.disabled = submitted || !validAssignment;
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
