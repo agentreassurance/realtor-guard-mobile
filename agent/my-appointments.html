@@ -337,6 +337,32 @@ viewObserver.addEventListener("click", () => {
 
 line.appendChild(viewObserver);
 }
+if (status === "completed" && appointment.id) {
+  const rateObserver = document.createElement("button");
+
+  rateObserver.type = "button";
+  rateObserver.textContent = "Rate Observer";
+
+  rateObserver.style.cssText = `
+    margin-left: 10px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    color: white;
+    background: #a50000;
+    cursor: pointer;
+  `;
+
+  rateObserver.addEventListener("click", () => {
+    window.location.href =
+      "rate-observer.html?assignment_id=" +
+      encodeURIComponent(appointment.id);
+  });
+
+  line.appendChild(rateObserver);
+}
 } else {
   line.appendChild(
     document.createTextNode(value || "Not specified")
