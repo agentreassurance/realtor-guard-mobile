@@ -187,10 +187,7 @@ $("observerName").textContent = values.full_name || "";
 async function showRatings(){
   try {
     const {data, error} = await db
-      .from("observer_ratings")
-      .select("rating")
-      .eq("observer_id", observer.id);
-
+  .rpc("rg_get_my_ratings");
     if(error) throw error;
 
     const ratings = data || [];
@@ -337,7 +334,7 @@ if (logoutBtn) {
 
 
 
-  showRatings();
+ 
 loadProfile();
 </script>
 </body>
