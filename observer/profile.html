@@ -183,12 +183,48 @@ $("observerName").textContent = values.full_name || "";
 
 }
 
-function showRatings(){
-  // Actual reviews will be connected to a verified ratings table.
-  $("stars").textContent = "☆☆☆☆☆";
-  $("score").textContent = "New Observer";
-  $("reviewCount").textContent = "No Ratings Yet";
+
+async function showRatings(){
+  try {
+    const {data, error} = await db
+      .from("observer_ratings")
+      .select("rating")
+      .eq("observer_id", observer.id);
+
+    if(error) throw error;
+
+    const ratings = data || [];
+    const count = ratings.length;
+
+    if(count === 0){
+      $("stars").textContent = "☆☆☆☆☆";
+      $("score").textContent = "New Observer";
+      $("reviewCount").textContent = "No Ratings Yet";
+      return;
+    }
+
+    const average = ratings.reduce(
+      (sum, item) => sum + Number(item.rating), 0
+    ) / count;
+
+    const filled = Math.round(average);
+
+    $("stars").textContent =
+      "★".repeat(filled) + "☆".repeat(5 - filled);
+
+    $("score").textContent =
+      average.toFixed(1) + " out of 5";
+
+    $("reviewCount").textContent =
+      count + (count === 1 ? " Rating" : " Ratings");
+
+  } catch(error){
+    console.error("Rating load error:", error);
+    $("score").textContent = "Rating unavailable";
+    $("reviewCount").textContent = "Unable to load ratings";
+  }
 }
+
 
 async function loadProfile(){
   try{
