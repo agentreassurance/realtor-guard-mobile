@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Independent Contractor Agreement | Realtor Guard</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f4f4;
+  font-family: Arial, sans-serif;
+  color: #222;
+}
+
+.container {
+  width: 94%;
+  max-width: 600px;
+  margin: 20px auto;
+  background: white;
+  padding: 24px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px #00000010;
+}
+
+.logo {
+  display: block;
+  width: 150px;
+  margin: 0 auto 20px;
+}
+
+h1 {
+  color: #b00000;
+  text-align: center;
+  font-size: 25px;
+}
+
+h2 {
+  color: #b00000;
+  font-size: 18px;
+  margin-top: 25px;
+}
+
+p {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.notice {
+  background: #fff3f3;
+  border: 1px solid #b00000;
+  border-radius: 10px;
+  padding: 15px;
+}
+
+.acknowledgment {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px;
+  margin-top: 25px;
+  background: #f5f5f5;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+input[type="checkbox"] {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+  accent-color: #b00000;
+}
+
+button {
+  width: 100%;
+  padding: 17px;
+  border: none;
+  border-radius: 30px;
+  background: #b00000;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  margin-top: 20px;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #aaaaaa;
+  cursor: not-allowed;
+}
+
+.footer {
+  text-align: center;
+  color: #666;
+  font-size: 12px;
+}
+
+#message {
+  text-align: center;
+  color: #b00000;
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+<img src="../agent/rglogo.png"
+     class="logo"
+     alt="Realtor Guard">
+
+<h1>Independent Contractor Agreement</h1>
+
+<p class="footer">
+Draft Version 1.0 — Pending Legal Review
+</p>
+
+<div class="notice">
+<strong>IMPORTANT SAFETY AND LEGAL NOTICE</strong>
+<p>
+Please carefully read this agreement before
+accepting assignments through Realtor Guard (RG).
+</p>
+</div>
+
+<h2>1. Independent Contractor Status</h2>
+
+<p>
+Observers are intended to provide services as
+independent contractors and not as employees,
+partners, or authorized representatives of RG.
+Legal classification remains subject to applicable law.
+Observers have no authority to bind RG to agreements.
+</p>
+
+<h2>2. Observer Responsibilities</h2>
+
+<p>
+Observers are responsible for maintaining all
+required licenses, registrations, training,
+and legally required insurance necessary to
+perform their services.
+</p>
+
+<h2>3. Assumption of Risk</h2>
+
+<p>
+Observers acknowledge that property appointments
+may involve unpredictable situations, threatening
+individuals, criminal activity, physical injury,
+property damage, and other potential hazards.
+</p>
+
+<p>
+Observers voluntarily accept the inherent risks
+associated with their services to the extent
+permitted by applicable law.
+</p>
+
+<h2>4. Safety and Emergency Procedures</h2>
+
+<p>
+Observers must prioritize personal safety and
+the safety of others. Observers should avoid
+pursuing, detaining, or confronting suspected
+individuals.
+</p>
+
+<p>
+If a situation becomes unsafe, observers should
+withdraw to a safe location when possible and
+contact emergency services by dialing 911.
+</p>
+
+<h2>5. Limitation of Liability</h2>
+
+<p>
+To the extent permitted by applicable law,
+RG does not assume responsibility for injuries,
+losses, damages, or criminal acts caused by
+third parties during independent contractor
+assignments.
+</p>
+
+<p>
+Nothing in this agreement excludes liability
+that cannot lawfully be excluded or limits
+rights that cannot legally be waived.
+</p>
+
+<h2>6. Independent Business Obligations</h2>
+
+<p>
+Subject to applicable law, observers are
+responsible for their own taxes, transportation,
+equipment, business expenses, and required
+insurance.
+</p>
+
+<h2>7. Professional Conduct</h2>
+
+<p>
+Observers must conduct themselves professionally,
+respect privacy, comply with applicable laws,
+and report safety incidents to RG as appropriate.
+</p>
+
+<h2>8. Voluntary Acceptance</h2>
+
+<p>
+By accepting this agreement, the observer
+acknowledges having read and understood its
+terms and having had an opportunity to seek
+independent legal advice.
+</p>
+
+<label class="acknowledgment">
+<input type="checkbox" id="agreeCheckbox">
+
+<span>
+I have read, understood, and agree to the
+Independent Contractor Agreement, including
+the assumption of risk and applicable
+limitations of liability.
+</span>
+</label>
+
+<button id="continueButton" disabled>
+Agree &amp; Continue
+</button>
+
+<p id="message">
+You must accept the agreement before continuing.
+</p>
+
+<p class="footer">
+Realtor Guard | Independent Contractor Agreement
+</p>
+
+</main>
+
+<script>
+const checkbox =
+  document.getElementById("agreeCheckbox");
+
+const button =
+  document.getElementById("continueButton");
+
+const message =
+  document.getElementById("message");
+
+checkbox.addEventListener("change", function () {
+  button.disabled = !checkbox.checked;
+
+  message.textContent = checkbox.checked
+    ? "Ready to continue."
+    : "You must accept the agreement before continuing.";
+});
+
+button.addEventListener("click", function () {
+  if (!checkbox.checked) return;
+
+  message.textContent =
+    "Preview only. Registration connection is pending.";
+});
+</script>
+
+</body>
+</html>
